@@ -1,0 +1,582 @@
+{
+  "info": {
+    "_postman_id": "9f8c4a12-5d2e-47a3-b123-89abcdef0123",
+    "name": "Blockchain Lab 4 - Konsensus",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "node1",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "node2",
+      "value": "http://127.0.0.1:5001",
+      "type": "string"
+    },
+    {
+      "key": "node3",
+      "value": "http://127.0.0.1:5002",
+      "type": "string"
+    },
+    {
+      "key": "malicious",
+      "value": "http://127.0.0.1:5003",
+      "type": "string"
+    },
+    {
+      "key": "node1Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "node2Id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "2.1 Siec wezlow - Rejestracja",
+      "item": [
+        {
+          "name": "1. Register peers on Node 1 (5000)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nodes\": [\n    \"http://127.0.0.1:5001\",\n    \"http://127.0.0.1:5002\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{node1}}/nodes/register",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "nodes",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Register peers on Node 2 (5001)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nodes\": [\n    \"http://127.0.0.1:5000\",\n    \"http://127.0.0.1:5002\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{node2}}/nodes/register",
+              "host": [
+                "{{node2}}"
+              ],
+              "path": [
+                "nodes",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Register peers on Node 3 (5002)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nodes\": [\n    \"http://127.0.0.1:5000\",\n    \"http://127.0.0.1:5001\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{node3}}/nodes/register",
+              "host": [
+                "{{node3}}"
+              ],
+              "path": [
+                "nodes",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2.2 Symulacja rozwidlenia (Fork & Resolve)",
+      "item": [
+        {
+          "name": "Krok 1: Mine Block 2 on Node 1 (wspolny blok)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('node1Id', json.block.transactions[0].recipient);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node1}}/mine",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 2: Sync Node 2 (5001) with common block",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node2}}/nodes/resolve",
+              "host": [
+                "{{node2}}"
+              ],
+              "path": [
+                "nodes",
+                "resolve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 3: Sync Node 3 (5002) with common block",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node3}}/nodes/resolve",
+              "host": [
+                "{{node3}}"
+              ],
+              "path": [
+                "nodes",
+                "resolve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 4 (Galaz 5000): Add Tx 0.4 to Alice on Node 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"{{node1Id}}\",\n  \"recipient\": \"Alice\",\n  \"amount\": 0.4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{node1}}/transactions/new",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 5 (Galaz 5000): Mine Block 3 on Node 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node1}}/mine",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 6 (Galaz 5000): Add Tx 1.2 to Dave on Node 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"{{node1Id}}\",\n  \"recipient\": \"Dave\",\n  \"amount\": 1.2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{node1}}/transactions/new",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 7 (Galaz 5000): Mine Block 4 on Node 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node1}}/mine",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 8 (Galaz 5001): Mine Block 3 on Node 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('node2Id', json.block.transactions[0].recipient);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node2}}/mine",
+              "host": [
+                "{{node2}}"
+              ],
+              "path": [
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 9 (Galaz 5001): Add Tx 0.5 to Bob on Node 2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"{{node2Id}}\",\n  \"recipient\": \"Bob\",\n  \"amount\": 0.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{node2}}/transactions/new",
+              "host": [
+                "{{node2}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 10 (Galaz 5001): Mine Block 4 on Node 2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node2}}/mine",
+              "host": [
+                "{{node2}}"
+              ],
+              "path": [
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 11 (Galaz 5001): Mine Block 5 on Node 2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node2}}/mine",
+              "host": [
+                "{{node2}}"
+              ],
+              "path": [
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 12 (Galaz 5002): Mine Block 3 on Node 3",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node3}}/mine",
+              "host": [
+                "{{node3}}"
+              ],
+              "path": [
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 13: Get Chain Node 1 (Before Resolve - len 4)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{node1}}/chain",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "chain"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 14: Get Chain Node 2 (Before Resolve - len 5)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{node2}}/chain",
+              "host": [
+                "{{node2}}"
+              ],
+              "path": [
+                "chain"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 15: Get Chain Node 3 (Before Resolve - len 3)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{node3}}/chain",
+              "host": [
+                "{{node3}}"
+              ],
+              "path": [
+                "chain"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 16: Resolve Conflicts on Node 1 (5000)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node1}}/nodes/resolve",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "nodes",
+                "resolve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 17: Resolve Conflicts on Node 2 (5001)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node2}}/nodes/resolve",
+              "host": [
+                "{{node2}}"
+              ],
+              "path": [
+                "nodes",
+                "resolve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 18: Resolve Conflicts on Node 3 (5002)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node3}}/nodes/resolve",
+              "host": [
+                "{{node3}}"
+              ],
+              "path": [
+                "nodes",
+                "resolve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Krok 19: Get Pending Transactions Node 1 (After Resolve)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{node1}}/transactions/pending",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "transactions",
+                "pending"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2.3 Atak zlosliwego wezla (5003)",
+      "item": [
+        {
+          "name": "1. Register Malicious Node (5003) on Node 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nodes\": [\n    \"http://127.0.0.1:5003\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{node1}}/nodes/register",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "nodes",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Get Malicious Chain (5003)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{malicious}}/chain",
+              "host": [
+                "{{malicious}}"
+              ],
+              "path": [
+                "chain"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Resolve on Node 1 against Malicious Node",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{node1}}/nodes/resolve",
+              "host": [
+                "{{node1}}"
+              ],
+              "path": [
+                "nodes",
+                "resolve"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
